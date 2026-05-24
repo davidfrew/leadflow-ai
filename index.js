@@ -11,6 +11,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true })); // parses HTML form submissions
 app.use(express.static(path.join(__dirname, 'public')));
 
+// ─── STARTUP ENV CHECK ────────────────────────────────────────────────────────
+// Runs once when the server starts. Check Railway → Variables if any show ✗.
+console.log('[Startup] Checking environment variables:');
+console.log('  TWILIO_ACCOUNT_SID :', process.env.TWILIO_ACCOUNT_SID  ? '✓ set' : '✗ MISSING');
+console.log('  TWILIO_AUTH_TOKEN  :', process.env.TWILIO_AUTH_TOKEN   ? '✓ set' : '✗ MISSING');
+console.log('  TWILIO_PHONE_NUMBER:', process.env.TWILIO_PHONE_NUMBER  || '✗ MISSING');
+console.log('  ANTHROPIC_API_KEY  :', process.env.ANTHROPIC_API_KEY   ? '✓ set' : '✗ MISSING');
+
 app.get('/dashboard', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
 });
@@ -80,7 +88,21 @@ function createConversation(phone, firstMessage) {
 
 
 app.get('/', (req, res) => {
-  res.json({ message: 'Missed Lead Recovery v2' });
+  res.json({ message: 'LeadFlow AI — live' });
+});
+
+// Health check — open this URL to instantly verify all env vars are set on Railway.
+// Shows ✓/✗ but never exposes the actual secret values.
+app.get('/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    env: {
+      TWILIO_ACCOUNT_SID:  process.env.TWILIO_ACCOUNT_SID  ? '✓ set' : '✗ MISSING',
+      TWILIO_AUTH_TOKEN:   process.env.TWILIO_AUTH_TOKEN   ? '✓ set' : '✗ MISSING',
+      TWILIO_PHONE_NUMBER: process.env.TWILIO_PHONE_NUMBER  || '✗ MISSING',
+      ANTHROPIC_API_KEY:   process.env.ANTHROPIC_API_KEY   ? '✓ set' : '✗ MISSING',
+    },
+  });
 });
 
 // req.body is the data sent by whoever made the POST request.
@@ -343,19 +365,27 @@ app.post('/webhook/sms', async (req, res) => {
   convo.urgency = detectUrgency(Body, convo.urgency);
   convo.score   = Math.min(95, convo.score + 5);
 
-  // Generate AI reply and send it back to the customer
+  // Stage 1: Generate AI reply
+  let aiText;
   try {
-    const aiText = await getAiReply(convo.messages);
-    convo.messages.push({ role: 'ai', text: aiText, time: nowTime() });
+    console.log('[AI Request] Sending', convo.messages.length, 'messages to Claude for', customerPhone);
+    aiText = await getAiReply(convo.messages);
+    console.log('[AI Response] Received for', customerPhone, '| Preview:', aiText.slice(0, 80));
+  } catch (aiErr) {
+    console.error('[AI Request Failed]', aiErr.message);
+    aiText = "Thanks for getting in touch — our team will call you back shortly.";
+    console.log('[AI Request] Using fallback message instead');
+  }
 
-    console.log('[SMS Out] Sending to:', customerPhone, '| From:', process.env.TWILIO_PHONE_NUMBER);
+  // Stage 2: Store AI reply in conversation
+  convo.messages.push({ role: 'ai', text: aiText, time: nowTime() });
+
+  // Stage 3: Send SMS to customer
+  try {
     await sendSms(customerPhone, aiText);
-    console.log('[SMS Out] Delivered successfully to', customerPhone);
-  } catch (err) {
-    console.error('[SMS Error]', err.message);
-    const fallback = "Thanks for getting in touch — our team will call you back shortly.";
-    convo.messages.push({ role: 'ai', text: fallback, time: nowTime() });
-    await sendSms(customerPhone, fallback).catch(() => {});
+  } catch (smsErr) {
+    // sendSms already logs the full Twilio error — just note it here
+    console.error('[SMS Out Failure] Failed to deliver reply to', customerPhone, '—', smsErr.message);
   }
 });
 

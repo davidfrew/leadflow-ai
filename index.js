@@ -304,40 +304,58 @@ app.post('/webhook/quote', (req, res) => {
 // We respond with empty XML immediately so Twilio doesn't time out,
 // then process and reply asynchronously.
 app.post('/webhook/sms', async (req, res) => {
-  const { From, Body } = req.body;
-  console.log('[SMS In] From:', From, '| Body:', Body);
+  const { From, To, Body, MessageStatus, SmsStatus } = req.body;
 
-  // Twilio needs an XML response — empty means "no automated reply from TwiML"
-  // (we send our reply via the REST API instead, which is more reliable)
+  console.log('[SMS Webhook] From:', From, '| To:', To, '| Body:', Body, '| Status:', MessageStatus || SmsStatus || 'none');
+
+  // Always respond to Twilio immediately
   res.set('Content-Type', 'text/xml');
   res.send('<Response/>');
 
-  // Find an existing conversation for this phone number, or create one
-  let convo = conversations.find(c => c.phone === From);
+  // Twilio fires delivery status callbacks to this same URL (sent/delivered/failed).
+  // Those have no Body — ignore them or we'd process our own outgoing messages as new leads.
+  if (!Body || !Body.trim()) {
+    console.log('[SMS Webhook] Ignoring — no message body (delivery status callback)');
+    return;
+  }
+
+  // Safety guard: never reply to our own Twilio number
+  if (From === process.env.TWILIO_PHONE_NUMBER) {
+    console.log('[SMS Webhook] Ignoring — message is from our own Twilio number');
+    return;
+  }
+
+  const customerPhone = From;
+  console.log('[SMS In] Customer:', customerPhone, '| Message:', Body);
+
+  // Find an existing conversation for this customer, or create a new one
+  let convo = conversations.find(c => c.phone === customerPhone);
   if (!convo) {
-    convo = createConversation(From, Body);
+    convo = createConversation(customerPhone, Body);
     conversations.unshift(convo);
-    console.log('[New Lead] Created for', From, '| Type:', convo.type);
+    console.log('[New Lead] Created for', customerPhone, '| Type:', convo.type);
   }
 
   // Append the customer's message
   convo.messages.push({ role: 'customer', text: Body, time: nowTime() });
-  convo.preview   = Body;
-  convo.time      = 'Just now';
-  convo.urgency   = detectUrgency(Body, convo.urgency);
-  convo.score     = Math.min(95, convo.score + 5);
+  convo.preview = Body;
+  convo.time    = 'Just now';
+  convo.urgency = detectUrgency(Body, convo.urgency);
+  convo.score   = Math.min(95, convo.score + 5);
 
-  // Generate AI reply using Claude
+  // Generate AI reply and send it back to the customer
   try {
     const aiText = await getAiReply(convo.messages);
     convo.messages.push({ role: 'ai', text: aiText, time: nowTime() });
-    await sendSms(From, aiText);
-    console.log('[SMS Out] AI replied to', From);
+
+    console.log('[SMS Out] Sending to:', customerPhone, '| From:', process.env.TWILIO_PHONE_NUMBER);
+    await sendSms(customerPhone, aiText);
+    console.log('[SMS Out] Delivered successfully to', customerPhone);
   } catch (err) {
     console.error('[SMS Error]', err.message);
     const fallback = "Thanks for getting in touch — our team will call you back shortly.";
     convo.messages.push({ role: 'ai', text: fallback, time: nowTime() });
-    await sendSms(From, fallback).catch(() => {});
+    await sendSms(customerPhone, fallback).catch(() => {});
   }
 });
 

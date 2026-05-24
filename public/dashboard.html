@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadFlow AI — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #f0f2f5;
+      color: #0f172a;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ──────────────────────────────────────────────── */
+    .sidebar {
+      width: 248px;
+      min-width: 248px;
+      background: #0b0f1e;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      z-index: 10;
+    }
+
+    .sidebar-logo {
+      padding: 28px 22px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .logo-badge { display: flex; align-items: center; gap: 12px; }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(99,102,241,0.35);
+    }
+
+    .logo-text {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-sub {
+      font-size: 0.6rem;
+      color: #818cf8;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      margin-top: 1px;
+    }
+
+    .sidebar-nav { padding: 18px 12px; flex: 1; }
+
+    .nav-label {
+      font-size: 0.58rem;
+      color: rgba(255,255,255,0.22);
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+      padding: 10px 10px 6px;
+      font-weight: 700;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      color: rgba(255,255,255,0.42);
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: all 0.18s ease;
+      margin-bottom: 2px;
+      text-decoration: none;
+    }
+
+    .nav-item:hover {
+      background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.78);
+    }
+
+    .nav-item.active {
+      background: rgba(99,102,241,0.13);
+      color: #a5b4fc;
+    }
+
+    .nav-icon { width: 17px; height: 17px; flex-shrink: 0; }
+
+    .nav-pill {
+      margin-left: auto;
+      background: #6366f1;
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    .sidebar-footer {
+      padding: 14px 12px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+
+    .user-row:hover { background: rgba(255,255,255,0.04); }
+
+    .user-avi {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .user-name { font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.78); }
+    .user-role { font-size: 0.67rem; color: rgba(255,255,255,0.28); margin-top: 1px; }
+
+    /* ── MAIN ─────────────────────────────────────────────────── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    /* ── TOPBAR ───────────────────────────────────────────────── */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid #e8ecf0;
+      padding: 0 28px;
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .tb-title { font-size: 1.02rem; font-weight: 700; color: #0f172a; }
+    .tb-sub   { font-size: 0.76rem; color: #94a3b8; margin-top: 2px; }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    /* Pulsing live indicator */
+    .live-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #15803d;
+      margin-right: 4px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .live-dot::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 2px solid #22c55e;
+      animation: ring 2s ease-out infinite;
+    }
+
+    @keyframes ring {
+      0%   { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    /* Simulation buttons — uniform ghost style */
+    .sim-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .sim-btn:hover {
+      border-color: #c7d2da;
+      background: #f8fafc;
+      color: #0f172a;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .sim-btn.emer {
+      border-color: #fca5a5;
+      color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .sim-btn.emer:hover { background: #fee2e2; border-color: #f87171; }
+
+    /* ── CONTENT AREA ─────────────────────────────────────────── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* ── METRICS — 3 cards ────────────────────────────────────── */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .m-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px 26px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      border: 1px solid #eaecef;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .m-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.08);
+    }
+
+    .m-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: 16px 16px 0 0;
+    }
+
+    .m-card.blue::after  { background: linear-gradient(90deg,#3b82f6,#60a5fa); }
+    .m-card.green::after { background: linear-gradient(90deg,#10b981,#34d399); }
+    .m-card.amber::after { background: linear-gradient(90deg,#f59e0b,#fbbf24); }
+
+    .m-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .m-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .m-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .m-icon.blue  { background: #eff6ff; }
+    .m-icon.green { background: #f0fdf4; }
+    .m-icon.amber { background: #fffbeb; }
+
+    .m-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      margin-bottom: 9px;
+    }
+
+    .m-trend { font-size: 0.73rem; font-weight: 600; color: #16a34a; }
+    .m-trend.muted { color: #94a3b8; }
+
+    /* ── MAIN GRID ────────────────────────────────────────────── */
+    .grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+      height: 530px;
+    }
+
+    /* ── PANEL BASE ───────────────────────────────────────────── */
+    .panel {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      border: 1px solid #eaecef;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .p-head {
+      padding: 20px 22px;
+      border-bottom: 1px solid #f1f4f8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .p-title { font-size: 0.9rem; font-weight: 700; color: #0f172a; }
+    .p-sub   { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
+
+    /* ── CONVERSATION LIST ────────────────────────────────────── */
+    .conv-list { flex: 1; overflow-y: auto; padding: 8px; }
+
+    .c-card {
+      padding: 16px 15px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      margin-bottom: 4px;
+      border: 1.5px solid transparent;
+    }
+
+    .c-card:hover { background: #f8fafc; }
+
+    .c-card.sel {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+    }
+
+    .c-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+    }
+
+    .c-name { font-size: 0.9rem; font-weight: 700; color: #0f172a; }
+    .c-time { font-size: 0.7rem; color: #94a3b8; }
+
+    .c-type {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .c-preview {
+      font-size: 0.8rem;
+      color: #64748b;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .c-foot { display: flex; align-items: center; gap: 6px; }
+
+    .unread {
+      width: 7px;
+      height: 7px;
+      background: #6366f1;
+      border-radius: 50%;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    /* ── BADGES ───────────────────────────────────────────────── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .badge.emergency { background:#fef2f2; color:#dc2626; border:1px solid #fecaca; }
+    .badge.hot       { background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }
+    .badge.medium    { background:#fefce8; color:#a16207; border:1px solid #fef08a; }
+    .badge.low       { background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; }
+
+    /* ── DETAIL PANEL ─────────────────────────────────────────── */
+    .d-head {
+      padding: 20px 24px;
+      border-bottom: 1px solid #f1f4f8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .d-customer { display: flex; align-items: center; gap: 13px; }
+
+    .d-avi {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#6366f1,#8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(99,102,241,0.25);
+    }
+
+    .d-name  { font-size: 1.05rem; font-weight: 700; color: #0f172a; }
+    .d-phone { font-size: 0.78rem; color: #64748b; margin-top: 2px; }
+
+    .d-actions { display: flex; gap: 8px; }
+
+    .a-btn {
+      padding: 8px 16px;
+      border-radius: 9px;
+      border: 1.5px solid;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .a-btn:hover { transform: translateY(-1px); }
+
+    .a-btn.call  { background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; }
+    .a-btn.call:hover  { background:#dbeafe; box-shadow:0 3px 10px rgba(59,130,246,0.15); }
+    .a-btn.won   { background:#f0fdf4; color:#15803d; border-color:#bbf7d0; }
+    .a-btn.won:hover   { background:#dcfce7; box-shadow:0 3px 10px rgba(34,197,94,0.15); }
+    .a-btn.assign{ background:#f8fafc; color:#475569; border-color:#e2e8f0; }
+    .a-btn.assign:hover{ background:#f1f5f9; }
+
+    /* ── LEAD META STRIP ──────────────────────────────────────── */
+    .meta-strip {
+      padding: 15px 24px;
+      border-bottom: 1px solid #f1f4f8;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-shrink: 0;
+      background: #fafbfd;
+    }
+
+    .meta-item { display: flex; flex-direction: column; gap: 4px; }
+
+    .meta-lbl {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .meta-val { font-size: 0.85rem; font-weight: 700; color: #0f172a; }
+
+    .meta-sep { width: 1px; height: 32px; background: #e8ecf0; flex-shrink: 0; }
+
+    .score-wrap { flex: 1; min-width: 90px; }
+
+    .score-bar {
+      height: 5px;
+      background: #e8ecf0;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .score-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg,#6366f1,#8b5cf6);
+      transition: width 0.8s ease;
+    }
+
+    /* ── CHAT THREAD — the hero section ──────────────────────── */
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: #fff;
+    }
+
+    .msg { display: flex; flex-direction: column; max-width: 75%; }
+    .msg.customer { align-self: flex-start; }
+    .msg.ai       { align-self: flex-end; }
+
+    .msg-who {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .msg.ai .msg-who { text-align: right; color: #7c3aed; }
+
+    .msg-bubble {
+      padding: 13px 16px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      letter-spacing: -0.1px;
+    }
+
+    .msg.customer .msg-bubble {
+      background: #f1f4f8;
+      color: #1e293b;
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.ai .msg-bubble {
+      background: linear-gradient(135deg, #5b58f0, #7c3aed);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 14px rgba(99,102,241,0.22);
+    }
+
+    .msg-t {
+      font-size: 0.65rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .msg.ai .msg-t { text-align: right; }
+
+    /* Typing dots */
+    .typing {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 13px 17px;
+      background: #f5f3ff;
+      border-radius: 16px;
+      border-bottom-right-radius: 4px;
+      width: fit-content;
+      align-self: flex-end;
+      box-shadow: 0 4px 14px rgba(99,102,241,0.1);
+    }
+
+    .t-dot {
+      width: 6px;
+      height: 6px;
+      background: #8b5cf6;
+      border-radius: 50%;
+      animation: tdot 1.4s infinite;
+    }
+
+    .t-dot:nth-child(2) { animation-delay: 0.18s; }
+    .t-dot:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes tdot {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    /* ── RECOMMENDED ACTION ───────────────────────────────────── */
+    .rec-action {
+      padding: 16px 24px;
+      border-top: 1px solid #f1f4f8;
+      background: #fafbfd;
+      flex-shrink: 0;
+    }
+
+    .rec-lbl {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+
+    .rec-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 13px 15px;
+      transition: box-shadow 0.18s;
+    }
+
+    .rec-box:hover { box-shadow: 0 3px 12px rgba(0,0,0,0.06); }
+
+    .rec-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg,#6366f1,#8b5cf6);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .rec-title { font-size: 0.82rem; font-weight: 700; color: #0f172a; }
+    .rec-sub   { font-size: 0.73rem; color: #64748b; margin-top: 2px; }
+
+    /* ── EMPTY STATE ──────────────────────────────────────────── */
+    .empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 48px;
+      text-align: center;
+    }
+
+    .empty-icon  { font-size: 2.6rem; opacity: 0.6; }
+    .empty-title { font-size: 0.92rem; font-weight: 600; color: #475569; }
+    .empty-sub   { font-size: 0.78rem; color: #94a3b8; max-width: 240px; line-height: 1.5; }
+
+    /* ── SCROLLBAR ────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #dde1e7; border-radius: 2px; }
+
+    /* ── ANIMATION ────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-up { animation: fadeUp 0.28s ease forwards; }
+
+    /* ── RESPONSIVE ───────────────────────────────────────────── */
+    @media (max-width: 1100px) {
+      .metrics { grid-template-columns: repeat(3, 1fr); }
+      .grid { grid-template-columns: 300px 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .sidebar { display: none; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .grid { grid-template-columns: 1fr; height: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ──────────────────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-badge">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-text">LeadFlow AI</div>
+        <div class="logo-sub">Lead Recovery</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+
+    <a class="nav-item active" href="#">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+      </svg>
+      Dashboard
+    </a>
+
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+      </svg>
+      Conversations
+      <span class="nav-pill" id="nav-count">4</span>
+    </a>
+
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+      Leads
+    </a>
+
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+      </svg>
+      Analytics
+    </a>
+
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+      Settings
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="user-avi">B</div>
+      <div>
+        <div class="user-name">Business Owner</div>
+        <div class="user-role">Admin · Pro Plan</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ─── MAIN ──────────────────────────────────────────────────── -->
+<div class="main">
+
+  <div class="topbar">
+    <div>
+      <div class="tb-title">Live Dashboard</div>
+      <div class="tb-sub">AI lead recovery — running 24/7</div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-chip"><div class="live-dot"></div> System Live</div>
+      <button class="sim-btn"  onclick="simulateMissedCall()">📞 Missed Call</button>
+      <button class="sim-btn"  onclick="simulateAiReply()">🤖 AI Reply</button>
+      <button class="sim-btn emer" onclick="simulateEmergency()">🚨 Emergency</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- 3 METRIC CARDS -->
+    <div class="metrics">
+      <div class="m-card blue">
+        <div class="m-top">
+          <div class="m-label">Missed Calls Today</div>
+          <div class="m-icon blue">📞</div>
+        </div>
+        <div class="m-value" id="m-calls">7</div>
+        <div class="m-trend">↑ 3 more than yesterday</div>
+      </div>
+
+      <div class="m-card green">
+        <div class="m-top">
+          <div class="m-label">Leads Recovered</div>
+          <div class="m-icon green">✅</div>
+        </div>
+        <div class="m-value" id="m-recovered">5</div>
+        <div class="m-trend">↑ 71% recovery rate</div>
+      </div>
+
+      <div class="m-card amber">
+        <div class="m-top">
+          <div class="m-label">Est. Revenue Saved</div>
+          <div class="m-icon amber">💷</div>
+        </div>
+        <div class="m-value" id="m-revenue">£2,400</div>
+        <div class="m-trend">↑ Based on avg job value</div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="grid">
+
+      <!-- LEFT: LEAD LIST -->
+      <div class="panel">
+        <div class="p-head">
+          <div>
+            <div class="p-title">Live AI Conversations</div>
+            <div class="p-sub">Click a lead to view the full thread</div>
+          </div>
+        </div>
+        <div class="conv-list" id="conv-list"></div>
+      </div>
+
+      <!-- RIGHT: DETAIL / CHAT -->
+      <div class="panel" id="detail-panel">
+        <div class="empty">
+          <div class="empty-icon">💬</div>
+          <div class="empty-title">No conversation selected</div>
+          <div class="empty-sub">Click any lead on the left to see the full AI conversation and lead details</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── SEED DATA — pre-loaded conversations shown on first open ──────────────────
+const SEED = [
+  {
+    id: 1,
+    phone: '+44 7700 900142',
+    initials: 'JR',
+    name: 'John R.',
+    urgency: 'emergency',
+    type: 'Roofing',
+    preview: 'Yes the water is coming through badly now',
+    time: '2 min ago',
+    score: 92,
+    jobValue: '£850 – £1,400',
+    sentiment: '🔴 Urgent',
+    messages: [
+      { role: 'customer', text: 'Need emergency roof repair, water is coming in through the ceiling', time: '14:02' },
+      { role: 'ai',       text: "Hi — sorry to hear that, let's get this sorted fast. Is the leak actively coming through the ceiling right now?", time: '14:02' },
+      { role: 'customer', text: 'Yes the water is coming through badly now', time: '14:03' },
+      { role: 'ai',       text: "Understood — that's a priority job. Can you share your postcode and a quick photo of the leak if possible? We'll get someone out to you today.", time: '14:03' },
+      { role: 'customer', text: 'SW1A 2AA, photo on its way', time: '14:04' },
+      { role: 'ai',       text: "Perfect — I'm flagging this as urgent for our roofing team right now. Expect a call within 30 minutes.", time: '14:04' },
+    ],
+    action: { icon: '📋', title: 'Call customer back within 30 mins', sub: 'Emergency job — high close probability' },
+  },
+  {
+    id: 2,
+    phone: '+44 7911 123456',
+    initials: 'SM',
+    name: 'Sarah M.',
+    urgency: 'hot',
+    type: 'Boiler Repair',
+    preview: 'No heating at all, been off since this morning',
+    time: '11 min ago',
+    score: 78,
+    jobValue: '£300 – £700',
+    sentiment: '🟠 Frustrated',
+    messages: [
+      { role: 'customer', text: 'Need boiler repair urgently — no heating at all', time: '13:51' },
+      { role: 'ai',       text: "So sorry to hear that! Is the boiler completely off, and are you seeing any error codes on the display?", time: '13:51' },
+      { role: 'customer', text: 'No heating at all, been off since this morning', time: '13:53' },
+      { role: 'ai',       text: "That's really frustrating, especially in this weather. What error code is showing on the panel — something like EA or F1?", time: '13:53' },
+      { role: 'customer', text: 'It says E1 on the display', time: '13:58' },
+      { role: 'ai',       text: "Thanks — E1 is typically an ignition fault, which our engineers fix same day. What's your postcode so I can check who's nearest?", time: '13:58' },
+    ],
+    action: { icon: '🔧', title: 'Send engineer availability for today', sub: 'E1 fault — same day fix likely' },
+  },
+  {
+    id: 3,
+    phone: '+44 7800 654321',
+    initials: 'TC',
+    name: 'Tom C.',
+    urgency: 'medium',
+    type: 'Driveway',
+    preview: 'About 4 cars wide, double garage. Not sure on colour yet',
+    time: '34 min ago',
+    score: 55,
+    jobValue: '£2,000 – £5,000',
+    sentiment: '🟡 Curious',
+    messages: [
+      { role: 'customer', text: 'Looking for a quote for block paving on my driveway', time: '13:28' },
+      { role: 'ai',       text: "Great choice — block paving really transforms a property! How large is the driveway roughly, and do you have a style or colour in mind?", time: '13:28' },
+      { role: 'customer', text: 'About 4 cars wide, double garage. Not sure on colour yet', time: '13:30' },
+      { role: 'ai',       text: "That's a great-sized project. We can bring colour samples when we visit. What's your postcode so we can book a free surveyor?", time: '13:30' },
+    ],
+    action: { icon: '📐', title: 'Book free survey visit', sub: 'Large project — high value opportunity' },
+  },
+  {
+    id: 4,
+    phone: '+44 7777 321098',
+    initials: 'LP',
+    name: 'Lisa P.',
+    urgency: 'low',
+    type: 'Landscaping',
+    preview: 'Mostly a patio area and some raised planting beds',
+    time: '1 hr ago',
+    score: 38,
+    jobValue: '£500 – £2,000',
+    sentiment: '🟢 Relaxed',
+    messages: [
+      { role: 'customer', text: 'Interested in garden landscaping for spring', time: '13:02' },
+      { role: 'ai',       text: "Lovely timing — spring is perfect for a garden transformation! Are you thinking a full redesign or specific elements like a patio, planting, or lawn?", time: '13:02' },
+      { role: 'customer', text: 'Mostly a patio area and some raised planting beds', time: '13:05' },
+      { role: 'ai',       text: "That sounds really nice. We have a landscaping team available for free consultations — what area are you in and how big is the garden roughly?", time: '13:05' },
+    ],
+    action: { icon: '🌿', title: 'Send landscaping portfolio', sub: 'Early stage — nurture with examples' },
+  },
+];
+
+// ─── STATE ─────────────────────────────────────────────────────────────────────
+let leads      = [...SEED];
+let activeId   = null;
+let mCalls     = 7;
+let mRecovered = 5;
+let mRevenue   = 2400;
+let aiWorking  = false; // prevents overlapping AI calls
+
+// ─── HELPERS ───────────────────────────────────────────────────────────────────
+function nowTime() {
+  return new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+}
+
+function randPhone() {
+  return '+44 7' + Math.floor(700000000 + Math.random() * 99999999);
+}
+
+const URGENCY_LABEL = {
+  emergency: '🔴 Emergency',
+  hot:       '🟠 Hot Lead',
+  medium:    '🟡 Medium',
+  low:       '🟢 Low',
+};
+
+// ─── RENDER LIST ───────────────────────────────────────────────────────────────
+function renderList() {
+  const el = document.getElementById('conv-list');
+  el.innerHTML = '';
+  leads.forEach(lead => {
+    const d = document.createElement('div');
+    d.className = 'c-card fade-up' + (lead.id === activeId ? ' sel' : '');
+    d.onclick = () => selectLead(lead.id);
+    d.innerHTML = `
+      <div class="c-top">
+        <div class="c-name">${lead.name}</div>
+        <div class="c-time">${lead.time}</div>
+      </div>
+      <div class="c-type">${lead.phone} · ${lead.type}</div>
+      <div class="c-preview">${lead.preview}</div>
+      <div class="c-foot">
+        <span class="badge ${lead.urgency}">${URGENCY_LABEL[lead.urgency]}</span>
+        ${lead.id !== activeId ? '<div class="unread"></div>' : ''}
+      </div>`;
+    el.appendChild(d);
+  });
+  document.getElementById('nav-count').textContent = leads.length;
+}
+
+// ─── SELECT & RENDER DETAIL ─────────────────────────────────────────────────────
+function selectLead(id) {
+  activeId = id;
+  renderList();
+  renderDetail(leads.find(l => l.id === id));
+}
+
+function renderDetail(lead) {
+  document.getElementById('detail-panel').innerHTML = `
+    <div class="d-head">
+      <div class="d-customer">
+        <div class="d-avi">${lead.initials}</div>
+        <div>
+          <div class="d-name">${lead.name}</div>
+          <div class="d-phone">${lead.phone} · ${lead.type}</div>
+        </div>
+      </div>
+      <div class="d-actions">
+        <button class="a-btn call">📞 Call Customer</button>
+        <button class="a-btn won">✅ Mark Won</button>
+        <button class="a-btn assign">👤 Assign</button>
+      </div>
+    </div>
+
+    <div class="meta-strip">
+      <div class="meta-item score-wrap">
+        <div class="meta-lbl">Lead Score</div>
+        <div class="meta-val">${lead.score} / 100</div>
+        <div class="score-bar"><div class="score-fill" style="width:${lead.score}%"></div></div>
+      </div>
+      <div class="meta-sep"></div>
+      <div class="meta-item">
+        <div class="meta-lbl">Est. Job Value</div>
+        <div class="meta-val">${lead.jobValue}</div>
+      </div>
+      <div class="meta-sep"></div>
+      <div class="meta-item">
+        <div class="meta-lbl">Urgency</div>
+        <span class="badge ${lead.urgency}" style="margin-top:2px">${lead.urgency.toUpperCase()}</span>
+      </div>
+      <div class="meta-sep"></div>
+      <div class="meta-item">
+        <div class="meta-lbl">Sentiment</div>
+        <div class="meta-val">${lead.sentiment}</div>
+      </div>
+    </div>
+
+    <div class="chat" id="chat">
+      ${lead.messages.map(m => `
+        <div class="msg ${m.role} fade-up">
+          <div class="msg-who">${m.role === 'ai' ? '⚡ LeadFlow AI' : '👤 Customer'}</div>
+          <div class="msg-bubble">${m.text}</div>
+          <div class="msg-t">${m.time}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="rec-action">
+      <div class="rec-lbl">AI Recommended Next Action</div>
+      <div class="rec-box">
+        <div class="rec-icon">${lead.action.icon}</div>
+        <div>
+          <div class="rec-title">${lead.action.title}</div>
+          <div class="rec-sub">${lead.action.sub}</div>
+        </div>
+      </div>
+    </div>`;
+
+  scrollChat();
+}
+
+function scrollChat() {
+  const c = document.getElementById('chat');
+  if (c) c.scrollTop = c.scrollHeight;
+}
+
+// ─── CORE: CALL THE REAL AI ────────────────────────────────────────────────────
+// This sends the full conversation history to the backend, which calls Claude.
+// The typing indicator shows while waiting, then the real AI response appears.
+async function triggerAiResponse(lead) {
+  const chat = document.getElementById('chat');
+  if (!chat) return;
+
+  // Show typing indicator
+  const typing = document.createElement('div');
+  typing.className = 'typing';
+  typing.id = 'typing-indicator';
+  typing.innerHTML = '<div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>';
+  chat.appendChild(typing);
+  scrollChat();
+  aiWorking = true;
+
+  try {
+    const res = await fetch('/api/ai-reply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: lead.messages }),
+    });
+
+    const data = await res.json();
+    const aiText = data.reply || data.fallback || "Thank you — our team will be in touch shortly.";
+    lead.messages.push({ role: 'ai', text: aiText, time: nowTime() });
+
+  } catch (err) {
+    // Graceful fallback if the API is unreachable
+    lead.messages.push({
+      role: 'ai',
+      text: "Thank you for that — our team will be in touch with you very shortly.",
+      time: nowTime(),
+    });
+  }
+
+  aiWorking = false;
+  renderDetail(lead);
+  renderList();
+}
+
+// ─── SIMULATE MISSED CALL ──────────────────────────────────────────────────────
+// Each template has only the customer's opening message.
+// The AI response is generated live by Claude — not hardcoded.
+const SIM_TEMPLATES = [
+  {
+    initials:'JT', name:'James T.', urgency:'hot', type:'Plumbing',
+    preview:'Pipe burst under my kitchen sink, water everywhere',
+    score:68, jobValue:'£180 – £450', sentiment:'🟠 Stressed', revenueAdd:320,
+    messages:[
+      { role:'customer', text:'Pipe has burst under my kitchen sink — water is going everywhere' },
+    ],
+    action:{ icon:'🔧', title:'Dispatch emergency plumber', sub:'Active leak — same day required' },
+  },
+  {
+    initials:'AK', name:'Amy K.', urgency:'medium', type:'Electrical',
+    preview:'Half my sockets have stopped working',
+    score:52, jobValue:'£150 – £380', sentiment:'🟡 Concerned', revenueAdd:240,
+    messages:[
+      { role:'customer', text:'Half my sockets have stopped working. I checked the fuse box but nothing looks tripped' },
+    ],
+    action:{ icon:'⚡', title:'Book electrical inspection', sub:'Potential wiring fault' },
+  },
+  {
+    initials:'RJ', name:'Rachel J.', urgency:'hot', type:'Bathroom',
+    preview:'Full bathroom renovation, budget around £8–10k',
+    score:82, jobValue:'£7,000 – £12,000', sentiment:'🟠 Excited', revenueAdd:960,
+    messages:[
+      { role:'customer', text:'Looking to do a full bathroom renovation. Budget is around £8–10k, want it done properly' },
+    ],
+    action:{ icon:'🛁', title:'Book design consultation', sub:'High-value project — priority' },
+  },
+  {
+    initials:'DN', name:'David N.', urgency:'medium', type:'Driveway',
+    preview:'Block paving quote for a double driveway',
+    score:60, jobValue:'£3,500 – £6,000', sentiment:'🟡 Curious', revenueAdd:520,
+    messages:[
+      { role:'customer', text:'Looking for a quote on block paving for my double driveway, roughly 5 car lengths' },
+    ],
+    action:{ icon:'📐', title:'Book free survey visit', sub:'Good project — worth prioritising' },
+  },
+  {
+    initials:'PH', name:'Patricia H.', urgency:'hot', type:'Roofing',
+    preview:'Storm damage — tiles missing, worried about tonight\'s rain',
+    score:76, jobValue:'£400 – £950', sentiment:'🟠 Worried', revenueAdd:640,
+    messages:[
+      { role:'customer', text:'We had a storm last night and I can see tiles are missing from the roof. More rain forecast tonight and I\'m worried about leaks' },
+    ],
+    action:{ icon:'🏠', title:'Send roofer for urgent inspection', sub:'Storm damage — insurance job likely' },
+  },
+  {
+    initials:'ML', name:'Mike L.', urgency:'low', type:'Landscaping',
+    preview:'Garden redesign — patio, lawn and planting areas',
+    score:42, jobValue:'£2,000 – £5,000', sentiment:'🟢 Relaxed', revenueAdd:380,
+    messages:[
+      { role:'customer', text:'Looking to redesign the back garden — want a new patio, better lawn and some nice planting areas for spring' },
+    ],
+    action:{ icon:'🌿', title:'Book free garden consultation', sub:'Spring project — no urgency' },
+  },
+];
+
+let simIdx = 0;
+
+async function simulateMissedCall() {
+  if (aiWorking) return;
+  const tpl = SIM_TEMPLATES[simIdx % SIM_TEMPLATES.length];
+  simIdx++;
+  const id = Date.now();
+
+  const newLead = {
+    ...tpl,
+    id,
+    phone: randPhone(),
+    time: 'Just now',
+    replyCount: 0,
+    messages: tpl.messages.map(m => ({ ...m, time: nowTime() })),
+  };
+
+  leads.unshift(newLead);
+  mCalls++;
+  updateMetrics();
+  renderList();
+  selectLead(id);
+
+  // AI instantly replies — this is the automation wow moment
+  await triggerAiResponse(newLead);
+
+  mRecovered++;
+  mRevenue += newLead.revenueAdd;
+  updateMetrics();
+}
+
+// ─── CONTEXTUAL CUSTOMER REPLIES ──────────────────────────────────────────────
+// When "Simulate AI Reply" is clicked, the customer message matches the job type.
+// This keeps conversations coherent rather than random.
+const CUSTOMER_REPLIES_BY_TYPE = {
+  'Roofing': [
+    "The water is still getting through, it's dripping onto the floorboards now",
+    "There's a large damp patch spreading across the ceiling already",
+    "SW4 7JL — is it possible to get someone out today?",
+    "How urgent can you make this? It's really worrying me",
+  ],
+  'Boiler Repair': [
+    "Still no heating and no hot water at all this morning",
+    "We have two young kids at home, it's very cold",
+    "The pilot light still won't stay lit when I press it",
+    "E2 7LA — is there any chance of a same day visit?",
+  ],
+  'Plumbing': [
+    "The water is still trickling out even with the stopcock off",
+    "There's already some damage to the kitchen cabinet underneath",
+    "N1 9GU — can someone come as an emergency today please?",
+    "It's definitely getting worse — is there anything else I can do in the meantime?",
+  ],
+  'Driveway': [
+    "We were hoping to get it done before the summer if possible",
+    "Can you do a free site visit first so we can see the options?",
+    "We're thinking light grey block paving — is that popular?",
+    "SW20 8LB — when can you come out for a proper quote?",
+  ],
+  'Bathroom': [
+    "We want full tiling, a walk-in shower and underfloor heating if it fits the budget",
+    "Is the budget realistic for what we're describing?",
+    "Can we see some examples of previous bathrooms you've done?",
+    "SE14 5RS — when's the earliest we could get a consultation?",
+  ],
+  'Electrical': [
+    "Still about half the sockets on the ground floor aren't working",
+    "I've tried resetting the trip switch a few times but it keeps going",
+    "We were also hoping to get some extra sockets fitted in the kitchen",
+    "N7 8JQ — is there an emergency callout slot available today?",
+  ],
+  'Landscaping': [
+    "The garden is roughly 40 foot long, mostly lawn at the moment",
+    "We'd love to see some photos of gardens you've done before",
+    "Would you be able to include some built-in planters along the fence?",
+    "SE22 9DQ — could we get a free consultation booked in?",
+  ],
+  'Gas Safety': [
+    "The gas engineer has been — they made it safe but turned everything off",
+    "We need someone to come and certify all the appliances are safe",
+    "SW11 1JR — when's the earliest your engineer can visit?",
+    "We have a boiler, gas cooker, and gas fire that all need checking",
+  ],
+  'default': [
+    "Yes — mornings work best for me",
+    "Can you give me a rough price estimate before committing?",
+    "We'd like it done as soon as possible please",
+    "SW1A 2AA is our postcode — does that work for you?",
+  ],
+};
+
+// ─── SIMULATE AI REPLY ────────────────────────────────────────────────────────
+// Picks a contextual customer message, sends it, then gets a real Claude response.
+async function simulateAiReply() {
+  if (aiWorking) return;
+  if (!activeId) { alert('Select a conversation first'); return; }
+  const lead = leads.find(l => l.id === activeId);
+  if (!lead) return;
+
+  // Pick a contextual reply for this lead type
+  const pool = CUSTOMER_REPLIES_BY_TYPE[lead.type] || CUSTOMER_REPLIES_BY_TYPE['default'];
+  const custText = pool[(lead.replyCount || 0) % pool.length];
+  lead.replyCount = (lead.replyCount || 0) + 1;
+
+  lead.messages.push({ role: 'customer', text: custText, time: nowTime() });
+  lead.preview = custText;
+
+  // Lead score increases as conversation qualifies the customer
+  lead.score = Math.min(97, lead.score + 6);
+
+  renderDetail(lead);
+  renderList();
+
+  // Get real AI response from Claude
+  await triggerAiResponse(lead);
+}
+
+// ─── SIMULATE EMERGENCY ───────────────────────────────────────────────────────
+async function simulateEmergency() {
+  if (aiWorking) return;
+  const id = Date.now();
+
+  const emergency = {
+    id,
+    phone: randPhone(),
+    initials: 'EM',
+    name: 'Emergency Lead',
+    urgency: 'emergency',
+    type: 'Gas Safety',
+    preview: "Can smell gas in the house, really worried",
+    time: 'Just now',
+    score: 94,
+    jobValue: '£400 – £1,200',
+    sentiment: '🔴 Panicked',
+    replyCount: 0,
+    messages: [
+      { role: 'customer', text: "I can smell gas quite strongly in my house — I'm really worried. What should I do?", time: nowTime() },
+    ],
+    action: { icon: '🚨', title: 'URGENT: Follow up after gas emergency', sub: 'High-value safety job — near-guaranteed booking' },
+  };
+
+  leads.unshift(emergency);
+  mCalls++;
+  mRecovered++;
+  mRevenue += 800;
+  updateMetrics();
+  renderList();
+  selectLead(id);
+
+  // AI responds immediately with safety guidance
+  await triggerAiResponse(emergency);
+}
+
+// ─── UPDATE METRICS ────────────────────────────────────────────────────────────
+function updateMetrics() {
+  document.getElementById('m-calls').textContent     = mCalls;
+  document.getElementById('m-recovered').textContent = mRecovered;
+  document.getElementById('m-revenue').textContent   = '£' + mRevenue.toLocaleString();
+}
+
+// ─── REAL LEAD POLLING ─────────────────────────────────────────────────────────
+// Every 4 seconds, fetch real SMS conversations from the backend.
+// When a customer texts your Twilio number, they appear here automatically.
+setInterval(async () => {
+  try {
+    const res = await fetch('/api/leads');
+    if (!res.ok) return;
+    const realLeads = await res.json();
+
+    let changed = false;
+
+    realLeads.forEach(rl => {
+      const existing = leads.find(l => l.id === rl.id);
+
+      if (!existing) {
+        // Brand new real lead — add it to the top of the list
+        leads.unshift(rl);
+        mCalls++;
+        mRecovered++;
+        mRevenue += 480;
+        updateMetrics();
+        changed = true;
+
+        // Auto-select if nothing is currently selected
+        if (!activeId) selectLead(rl.id);
+
+      } else if (existing.messages.length !== rl.messages.length) {
+        // Existing lead has new messages (customer replied) — update it
+        Object.assign(existing, rl);
+        changed = true;
+        if (activeId === rl.id) renderDetail(existing);
+      }
+    });
+
+    if (changed) renderList();
+
+  } catch (err) {
+    // Silent fail — polling is best-effort and should never crash the UI
+  }
+}, 4000);
+
+// ─── INIT ──────────────────────────────────────────────────────────────────────
+renderList();
+selectLead(1);
+</script>
+</body>
+</html>
